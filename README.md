@@ -27,10 +27,10 @@ The following test users are seeded using `backend/seed.js`. Passwords are hashe
 
 | Username | Password | Role(s) | Purpose |
 |---|---|---|---|
-| `creator1` | `<replace-with-seed-password>` | Creator | Creates, edits, and submits purchase orders |
-| `creator2` | `<replace-with-seed-password>` | Creator | Tests own-data isolation and access restrictions |
-| `approver1` | `<replace-with-seed-password>` | Approver | Approves or rejects submitted purchase orders |
-| `lead1` | `<replace-with-seed-password>` | Creator + Approver | Tests prevention of self-approval |
+| `creator1` | `password123` | Creator | Creates, edits, and submits purchase orders |
+| `creator2` | `password123` | Creator | Tests own-data isolation and access restrictions |
+| `approver1` | `password123` | Approver | Approves or rejects submitted purchase orders |
+| `lead1` | `password123` | Creator + Approver | Tests prevention of self-approval |
 
 ---
 
