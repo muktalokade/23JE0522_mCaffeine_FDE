@@ -12,15 +12,29 @@ app.use(cors({
 }));
 app.use(express.json());
 
+let isConnected = false;
+async function connectDB() {
+  if (isConnected && mongoose.connection.readyState === 1) return;
+  await mongoose.connect(process.env.MONGODB_URI);
+  isConnected = true;
+  console.log(`[${new Date().toISOString()}] Connected to MongoDB`);
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error(`[${new Date().toISOString()}] MongoDB error:`, err.message);
+    res.status(503).json({ error: 'Database connection failed.' });
+  }
+});
+
 const authRoutes = require('./routes/auth');
 app.use('/api/auth', authRoutes);
 
 const poRoutes = require('./routes/pos');
 app.use('/api/pos', poRoutes);
-
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log(`[${new Date().toISOString()}] Connected to MongoDB`))
-  .catch((err) => console.error(`[${new Date().toISOString()}] MongoDB error:`, err.message));
 
 app.get('/health', async (req, res) => {
   try {
@@ -38,4 +52,8 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.publicMessage || 'Something went wrong.' });
 });
 
-app.listen(PORT, () => console.log(`[${new Date().toISOString()}] Server running on port ${PORT}`));
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`[${new Date().toISOString()}] Server running on port ${PORT}`));
+}
+
+module.exports = app;
